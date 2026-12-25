@@ -34,14 +34,16 @@ public class Robot extends TimedRobot {
   public void disabledStart() {}
 
   @Override
-  public void disabledPeriodic() {}
+  public void disabledPeriodic() {
+    m_autonomousSubsystem.selectAutoCommand();
+  }
 
   @Override
   public void disabledEnd() {}
 
   @Override
   public void autonomousStart() {
-    autonomousCommand = Commands.print("No autonomous command configured");
+    autonomousCommand = m_autonomousSubsystem.selectAuto();
 
     if (autonomousCommand != null) {
       CommandScheduler.getInstance().schedule(autonomousCommand);

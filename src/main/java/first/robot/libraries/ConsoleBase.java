@@ -11,11 +11,13 @@ import java.util.Objects;
 
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.GenericHID.HIDType;
 import org.wpilib.driverstation.HIDDevice;
 import org.wpilib.driverstation.POVDirection;
 import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.event.BooleanEvent;
 import org.wpilib.event.EventLoop;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.util.Pair;
 import org.wpilib.util.UsageReporting;
 
@@ -33,64 +35,14 @@ import org.wpilib.util.UsageReporting;
 
 public final class ConsoleBase implements HIDDevice {
 
-    /** USB HID interface type. */
-    public enum HIDType {
-        /** Unknown. */
-        UNKNOWN(0),
-        /** Standard. */
-        STANDARD(1),
-        /** Xbox 360. */
-        XBOX_360(2),
-        /** Xbox One. */
-        XBOX_ONE(3),
-        /** PS3. */
-        PS3(4),
-        /** PS4. */
-        PS4(5),
-        /** PS5. */
-        PS5(6),
-        /** Switch Pro. */
-        SWITCH_PRO(7),
-        /** Switch Joycon Left. */
-        SWITCH_JOYCON_LEFT(8),
-        /** Switch Joycon Right. */
-        SWITCH_JOYCON_RIGHT(9),
-        /** Switch Joycon Pair. */
-        SWITCH_JOYCON_PAIR(10),
-        /** GameCube controller. */
-        GAMECUBE(11),
-        /** Steam Controller. */
-        STEAM(12);
-
-        /** HIDType value. */
-        public final int value;
-
-        private static final Map<Integer, HIDType> map = new HashMap<>();
-
-        HIDType(int value) {
-            this.value = value;
-        }
-
-        static {
-            for (HIDType hidType : HIDType.values()) {
-                map.put(hidType.value, hidType);
-            }
-        }
-
-        /**
-         * Creates an HIDType with the given value.
-         *
-         * @param value HIDType's value.
-         * @return HIDType with the given value.
-         */
-        public static HIDType of(int value) {
-            return map.getOrDefault(value, UNKNOWN);
-        }
-    }
-
-    // private final int m_port;
+    public static final int TOUCHPAD_COUNT = 0;
+    public static final boolean SUPPORTS_RUMBLE = false;
+    public static final boolean SUPPORTS_TRIGGER_RUMBLE = false;
+    public static final boolean SUPPORTS_MONO_LED = false;
+    public static final boolean SUPPORTS_RGB_LED = false;
 
     private final GenericHID m_hid;
+
     private final Map<EventLoop, Map<Integer, BooleanEvent>> m_buttonCache = new HashMap<>();
     private final Map<EventLoop, Map<Pair<Integer, Double>, BooleanEvent>> m_axisLessThanCache = new HashMap<>();
     private final Map<EventLoop, Map<Pair<Integer, Double>, BooleanEvent>> m_axisGreaterThanCache = new HashMap<>();
@@ -124,6 +76,15 @@ public final class ConsoleBase implements HIDDevice {
     @Override
     public GenericHID getHID() {
         return m_hid;
+    }
+
+    /**
+     * Get the port number of the HID.
+     *
+     * @return The port number of the HID.
+     */
+    public int getPort() {
+        return m_hid.getPort();
     }
 
     /**
@@ -207,13 +168,26 @@ public final class ConsoleBase implements HIDDevice {
         return m_hid.getRawAxis(axis);
     }
 
-    public int getROT_SW_0() {
-        return 0;
+    public int getROT_SW() {
+        return getROT_SW(0);
     }
 
-    public int getROT_SW_1() {
-        return 1;
+    public int getROT_SW(int pov) {
+        POVDirection povDir = m_hid.getPOV(pov);
+        // return 0;
+        return switch (povDir) {
+            case CENTER -> -1;
+            case UP -> 0;
+            case UP_RIGHT -> 1;
+            case RIGHT -> 2;
+            case DOWN_RIGHT -> 3;
+            case DOWN -> 4;
+            case DOWN_LEFT -> 5;
+            case LEFT -> 6;
+            case UP_LEFT -> 7;
+        };
     }
+
     /**
      * Get the angle of a POV on the HID.
      *
@@ -426,7 +400,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the maximum axis index for the joystick
      */
     public int getAxesMaximumIndex() {
-        return DriverStationBackend.getStickAxesMaximumIndex(m_hid.getPort());
+        return m_hid.getAxesMaximumIndex();
     }
 
     /**
@@ -435,7 +409,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the number of axis for the current HID
      */
     public int getAxesAvailable() {
-        return DriverStationBackend.getStickAxesAvailable(m_hid.getPort());
+        return m_hid.getAxesAvailable();
     }
 
     /**
@@ -444,7 +418,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the maximum POV index for the joystick
      */
     public int getPOVsMaximumIndex() {
-        return DriverStationBackend.getStickPOVsMaximumIndex(m_hid.getPort());
+        return m_hid.getPOVsMaximumIndex();
     }
 
     /**
@@ -453,7 +427,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the number of POVs for the current HID
      */
     public int getPOVsAvailable() {
-        return DriverStationBackend.getStickPOVsAvailable(m_hid.getPort());
+        return m_hid.getPOVsAvailable();
     }
 
     /**
@@ -462,7 +436,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the maximum button index for the joystick
      */
     public int getButtonsMaximumIndex() {
-        return DriverStationBackend.getStickButtonsMaximumIndex(m_hid.getPort());
+        return m_hid.getButtonsMaximumIndex();
     }
 
     /**
@@ -471,7 +445,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the number of buttons for the current HID
      */
     public long getButtonsAvailable() {
-        return DriverStationBackend.getStickButtonsAvailable(m_hid.getPort());
+        return m_hid.getButtonsAvailable();
     }
 
     /**
@@ -480,7 +454,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return true if the HID is connected
      */
     public boolean isConnected() {
-        return DriverStationBackend.isJoystickConnected(m_hid.getPort());
+        return m_hid.isConnected();
     }
 
     /**
@@ -489,7 +463,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the type of the HID.
      */
     public HIDType getGamepadType() {
-        return HIDType.of(DriverStationBackend.getJoystickGamepadType(m_hid.getPort()));
+        return HIDType.of(m_hid.getPort());
     }
 
     /**
@@ -498,16 +472,7 @@ public final class ConsoleBase implements HIDDevice {
      * @return the name of the HID.
      */
     public String getName() {
-        return DriverStationBackend.getJoystickName(m_hid.getPort());
-    }
-
-    /**
-     * Get the port number of the HID.
-     *
-     * @return The port number of the HID.
-     */
-    public int getPort() {
-        return m_hid.getPort();
+        return m_hid.getName();
     }
 
 }

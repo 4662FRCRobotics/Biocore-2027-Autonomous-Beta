@@ -268,7 +268,7 @@ public class AutonomousSubsystem extends SubsystemBase {
    */
   public void selectAutoCommand() {
 
-    m_iPatternSelect = m_robot.m_autoConsole.getROT_SW_0();
+    m_iPatternSelect = m_robot.m_autoConsole.getROT_SW();
     if (m_iPatternSelect >= m_planSteps.length) {
       m_iPatternSelect = 0;
     }
@@ -276,7 +276,7 @@ public class AutonomousSubsystem extends SubsystemBase {
     m_selectedPlan = m_autoPlans[m_iPatternSelect];
     m_selectedPlanName = m_selectedPlan.toString();
 
-    m_iWaitCount = m_robot.m_autoConsole.getROT_SW_1();
+    m_iWaitCount = m_robot.m_autoConsole.getROT_SW(1);
 
     // save the possible step list for the selected pattern to a work list
     for (int ix = 0; ix < m_planSteps[m_iPatternSelect].length; ix++) {
@@ -371,7 +371,7 @@ public class AutonomousSubsystem extends SubsystemBase {
         double waitTime = autoStep.getWaitTIme();
         System.out.println("Wait time " + autoStep.getWaitTIme());
         if (waitTime == 99.9) {
-          workCmd = Commands.waitSeconds(m_robot.m_autoConsole.getROT_SW_1());
+          workCmd = Commands.waitSeconds(m_robot.m_autoConsole.getROT_SW(1));
         } else {
           workCmd = Commands.waitSeconds(waitTime);
         }
