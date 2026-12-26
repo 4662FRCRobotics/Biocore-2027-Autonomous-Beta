@@ -14,10 +14,8 @@ import org.wpilib.driverstation.GenericHID;
 import org.wpilib.driverstation.GenericHID.HIDType;
 import org.wpilib.driverstation.HIDDevice;
 import org.wpilib.driverstation.POVDirection;
-import org.wpilib.driverstation.internal.DriverStationBackend;
 import org.wpilib.event.BooleanEvent;
 import org.wpilib.event.EventLoop;
-import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.util.Pair;
 import org.wpilib.util.UsageReporting;
 
@@ -46,7 +44,7 @@ public final class ConsoleBase implements HIDDevice {
     private final Map<EventLoop, Map<Integer, BooleanEvent>> m_buttonCache = new HashMap<>();
     private final Map<EventLoop, Map<Pair<Integer, Double>, BooleanEvent>> m_axisLessThanCache = new HashMap<>();
     private final Map<EventLoop, Map<Pair<Integer, Double>, BooleanEvent>> m_axisGreaterThanCache = new HashMap<>();
-    private final Map<EventLoop, Map<Integer, BooleanEvent>> m_povCache = new HashMap<>();
+    //private final Map<EventLoop, Map<Integer, BooleanEvent>> m_povCache = new HashMap<>();
 
     /**
      * Construct an instance of a device.
@@ -173,7 +171,7 @@ public final class ConsoleBase implements HIDDevice {
     }
 
     public int getROT_SW(int pov) {
-        POVDirection povDir = m_hid.getPOV(pov);
+        POVDirection povDir = getPOV(pov);
         // return 0;
         return switch (povDir) {
             case CENTER -> -1;
@@ -207,6 +205,7 @@ public final class ConsoleBase implements HIDDevice {
         return getPOV(0);
     }
 
+    // comment out BooleanEvents wrapping POV since these really are rotary switches for this device
     /**
      * Constructs a BooleanEvent instance based around this angle of a POV on the
      * HID.
@@ -215,9 +214,11 @@ public final class ConsoleBase implements HIDDevice {
      * @param loop  the event loop instance to attach the event to.
      * @return a BooleanEvent instance based around this angle of a POV on the HID.
      */
+    /*
     public BooleanEvent pov(POVDirection angle, EventLoop loop) {
         return pov(0, angle, loop);
     }
+    */
 
     /**
      * Constructs a BooleanEvent instance based around this angle of a POV on the
@@ -228,6 +229,7 @@ public final class ConsoleBase implements HIDDevice {
      * @param loop  the event loop instance to attach the event to.
      * @return a BooleanEvent instance based around this angle of a POV on the HID.
      */
+    /*
     public BooleanEvent pov(int pov, POVDirection angle, EventLoop loop) {
         synchronized (m_povCache) {
             var cache = m_povCache.computeIfAbsent(loop, k -> new HashMap<>());
@@ -236,6 +238,7 @@ public final class ConsoleBase implements HIDDevice {
                     pov * 16 + angle.value, k -> new BooleanEvent(loop, () -> getPOV(pov) == angle));
         }
     }
+        */
 
     /**
      * Constructs a BooleanEvent instance based around the up direction of the
@@ -246,9 +249,11 @@ public final class ConsoleBase implements HIDDevice {
      * @return a BooleanEvent instance based around the up direction a POV on the
      *         HID.
      */
+    /*
     public BooleanEvent povUp(EventLoop loop) {
         return pov(POVDirection.UP, loop);
     }
+        */
 
     /**
      * Constructs a BooleanEvent instance based around the up right direction of the
@@ -259,99 +264,13 @@ public final class ConsoleBase implements HIDDevice {
      * @return a BooleanEvent instance based around the up right direction of a POV
      *         on the HID.
      */
+    /*
     public BooleanEvent povUpRight(EventLoop loop) {
         return pov(POVDirection.UP_RIGHT, loop);
     }
+        */
 
-    /**
-     * Constructs a BooleanEvent instance based around the right direction of the
-     * default (index 0)
-     * POV on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the right direction of a POV on
-     *         the HID.
-     */
-    public BooleanEvent povRight(EventLoop loop) {
-        return pov(POVDirection.RIGHT, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the down right direction of
-     * the default (index
-     * 0) POV on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the down right direction of a
-     *         POV on the HID.
-     */
-    public BooleanEvent povDownRight(EventLoop loop) {
-        return pov(POVDirection.DOWN_RIGHT, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the down direction of the
-     * default (index 0) POV
-     * on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the down direction of a POV on
-     *         the HID.
-     */
-    public BooleanEvent povDown(EventLoop loop) {
-        return pov(POVDirection.DOWN, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the down left direction of
-     * the default (index
-     * 0) POV on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the down left direction of a POV
-     *         on the HID.
-     */
-    public BooleanEvent povDownLeft(EventLoop loop) {
-        return pov(POVDirection.DOWN_LEFT, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the left direction of the
-     * default (index 0) POV
-     * on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the left direction of a POV on
-     *         the HID.
-     */
-    public BooleanEvent povLeft(EventLoop loop) {
-        return pov(POVDirection.LEFT, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the up left direction of the
-     * default (index 0)
-     * POV on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the up left direction of a POV
-     *         on the HID.
-     */
-    public BooleanEvent povUpLeft(EventLoop loop) {
-        return pov(POVDirection.UP_LEFT, loop);
-    }
-
-    /**
-     * Constructs a BooleanEvent instance based around the center (not pressed) of
-     * the default (index
-     * 0) POV on the HID.
-     *
-     * @param loop the event loop instance to attach the event to.
-     * @return a BooleanEvent instance based around the center of a POV on the HID.
-     */
-    public BooleanEvent povCenter(EventLoop loop) {
-        return pov(POVDirection.CENTER, loop);
-    }
+    
 
     /**
      * Constructs an event instance that is true when the axis value is less than
