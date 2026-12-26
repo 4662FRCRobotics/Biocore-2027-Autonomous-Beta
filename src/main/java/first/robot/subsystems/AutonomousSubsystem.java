@@ -379,6 +379,7 @@ public class AutonomousSubsystem extends SubsystemBase {
         break;
       case "Drive Plan":
         //workCmd = m_drive.getPathStep(autoStep.getActionName());
+        workCmd = Commands.print("Drive Plan");
         break;
       case "Shoot":
         //if (autoStep.getActionName() == "intial") {
@@ -389,6 +390,7 @@ public class AutonomousSubsystem extends SubsystemBase {
         //  workCmd = m_drive.cmdTurnToHub()
         //      .andThen(m_robotContainer.shootCmd().withTimeout(10));
         //}
+        workCmd = Commands.print("Shoot");
         break;
       default:
         break;
